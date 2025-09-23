@@ -39,7 +39,10 @@ const CalendarIcon: FC = () => (
 export default function App() {
   // --- 状態管理 ---
   const [view, setView] = useState<'dashboard' | 'list'>('dashboard');
-  const [initialListFilters, setInitialListFilters] = useState<{ startDate?: string; endDate?: string } | null>(null);
+  const [initialListFilters, setInitialListFilters] = useState<{
+    startDate?: string;
+    endDate?: string
+  } | null>(null);
   const [initialBalance, setInitialBalance] = useState<number | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<string[]>(['現金', 'クレジットカードA', '銀行振込', '電子マネーB', 'その他']);
@@ -133,7 +136,8 @@ export default function App() {
     if (initialBalance === null) return 0;
 
     const targetDate = new Date();
-    targetDate.setDate(1); // 月の計算を安定させるため1日に設定
+    targetDate.setDate(1);
+    // 月の計算を安定させるため1日に設定
     targetDate.setMonth(targetDate.getMonth() + predictionMonthOffset);
 
     // 予測月の最終日を取得
@@ -151,7 +155,10 @@ export default function App() {
 
 
   // --- イベントハンドラ ---
-  const handleNavigateToList = (filters: { startDate?: string; endDate?: string } | null = null) => {
+  const handleNavigateToList = (filters: {
+    startDate?: string;
+    endDate?: string
+  } | null = null) => {
     setInitialListFilters(filters);
     setView('list');
   };
@@ -176,16 +183,23 @@ export default function App() {
     setTransactions(prev => [...prev, ...newTxsWithIds]);
   }, []);
 
-  const handleOpenEditModal = (tx: Transaction) => { setEditingTransaction(tx); setIsEditModalOpen(true); };
+  const handleOpenEditModal = (tx: Transaction) => {
+    setEditingTransaction(tx);
+    setIsEditModalOpen(true);
+  };
 
   const handleUpdateTransaction = (updatedTx: Transaction) => {
     setTransactions(transactions.map(tx => tx.id === updatedTx.id ? updatedTx : tx));
-    setIsEditModalOpen(false); setEditingTransaction(null); setAlertMessage("記録を更新しました。");
+    setIsEditModalOpen(false);
+    setEditingTransaction(null);
+    setAlertMessage("記録を更新しました。");
   };
 
   const handleDeleteTransaction = (txId: string) => {
     setTransactions(transactions.filter(tx => tx.id !== txId));
-    setIsEditModalOpen(false); setEditingTransaction(null); setAlertMessage("記録を削除しました。");
+    setIsEditModalOpen(false);
+    setEditingTransaction(null);
+    setAlertMessage("記録を削除しました。");
   };
 
   const handleDataExport = () => {
@@ -193,8 +207,10 @@ export default function App() {
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = `finance-data-${new Date().toISOString().split('T')[0]}.json`;
-    a.click(); URL.revokeObjectURL(url);
+    a.href = url;
+    a.download = `finance-data-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleDataImport = (e: ChangeEvent<HTMLInputElement>) => {
@@ -297,7 +313,10 @@ export default function App() {
       </div>
       <PaymentMethodModal isOpen={isPaymentModalOpen} onClose={() => setIsPaymentModalOpen(false)} paymentMethods={paymentMethods} setPaymentMethods={setPaymentMethods} setAlertMessage={setAlertMessage} />
       <AlertModal isOpen={!!alertMessage} onClose={() => setAlertMessage('')} message={alertMessage} />
-      {editingTransaction && <EditTransactionModal isOpen={isEditModalOpen} onClose={() => { setIsEditModalOpen(false); setEditingTransaction(null); }} transaction={editingTransaction} onUpdate={handleUpdateTransaction} onDelete={handleDeleteTransaction} paymentMethods={paymentMethods} />}
+      {editingTransaction && <EditTransactionModal isOpen={isEditModalOpen} onClose={() => {
+        setIsEditModalOpen(false);
+        setEditingTransaction(null);
+      }} transaction={editingTransaction} onUpdate={handleUpdateTransaction} onDelete={handleDeleteTransaction} paymentMethods={paymentMethods} />}
     </div>
   );
 }
@@ -444,7 +463,10 @@ const FutureTransactionList: FC<FutureTransactionListProps> = ({ transactions, o
 interface TransactionListPageProps {
   allTransactions: ProcessedTransaction[];
   paymentMethods: string[];
-  initialFilters: { startDate?: string; endDate?: string } | null;
+  initialFilters: {
+    startDate?: string;
+    endDate?: string
+  } | null;
   onBack: () => void;
   onEditTransaction: (tx: Transaction) => void;
 }
@@ -470,7 +492,8 @@ const TransactionListPage: FC<TransactionListPageProps> = ({ allTransactions, pa
         if (endDate && new Date(tx.date) > new Date(endDate)) return false;
         return true;
       })
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // 日付の降順で表示
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    // 日付の降順で表示
   }, [allTransactions, typeFilter, methodFilter, startDate, endDate]);
 
   return (
@@ -551,7 +574,24 @@ interface PaymentMethodModalProps {
   setPaymentMethods: (methods: string[]) => void;
   setAlertMessage: (message: string) => void;
 }
-const PaymentMethodModal: FC<PaymentMethodModalProps> = ({ isOpen, onClose, paymentMethods, setPaymentMethods, setAlertMessage }) => { const [newMethod, setNewMethod] = useState(''); if (!isOpen) return null; const handleAddMethod = () => { if (newMethod && !paymentMethods.includes(newMethod)) { setPaymentMethods([...paymentMethods, newMethod]); setNewMethod(''); } }; const handleDeleteMethod = (methodToDelete: string) => { if (paymentMethods.length > 1) { setPaymentMethods(paymentMethods.filter(m => m !== methodToDelete)); } else { setAlertMessage('最後の支払い方法は削除できません。'); } }; return (<div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"> <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md"> <h2 className="text-2xl font-bold mb-6 text-cyan-400">支払い方法の管理</h2> <div className="space-y-2 mb-6 max-h-60 overflow-y-auto"> {paymentMethods.map((method) => (<div key={method} className="flex justify-between items-center bg-gray-700 p-3 rounded-md"> <span className="text-gray-200">{method}</span> <button onClick={() => handleDeleteMethod(method)} className="text-red-400 hover:text-red-600 text-sm font-semibold"> 削除 </button> </div>))} </div> <div className="flex space-x-2"> <input type="text" value={newMethod} onChange={(e) => setNewMethod(e.target.value)} placeholder="新しい支払い方法名" className="flex-grow bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" /> <button onClick={handleAddMethod} className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300"> 追加 </button> </div> <button onClick={onClose} className="mt-6 w-full bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300"> 閉じる </button> </div> </div>); };
+const PaymentMethodModal: FC<PaymentMethodModalProps> = ({ isOpen, onClose, paymentMethods, setPaymentMethods, setAlertMessage }) => {
+  const [newMethod, setNewMethod] = useState('');
+  if (!isOpen) return null;
+  const handleAddMethod = () => {
+    if (newMethod && !paymentMethods.includes(newMethod)) {
+      setPaymentMethods([...paymentMethods, newMethod]);
+      setNewMethod('');
+    }
+  };
+  const handleDeleteMethod = (methodToDelete: string) => {
+    if (paymentMethods.length > 1) {
+      setPaymentMethods(paymentMethods.filter(m => m !== methodToDelete));
+    } else {
+      setAlertMessage('最後の支払い方法は削除できません。');
+    }
+  };
+  return (<div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"> <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-md"> <h2 className="text-2xl font-bold mb-6 text-cyan-400">支払い方法の管理</h2> <div className="space-y-2 mb-6 max-h-60 overflow-y-auto"> {paymentMethods.map((method) => (<div key={method} className="flex justify-between items-center bg-gray-700 p-3 rounded-md"> <span className="text-gray-200">{method}</span> <button onClick={() => handleDeleteMethod(method)} className="text-red-400 hover:text-red-600 text-sm font-semibold"> 削除 </button> </div>))} </div> <div className="flex space-x-2"> <input type="text" value={newMethod} onChange={(e) => setNewMethod(e.target.value)} placeholder="新しい支払い方法名" className="flex-grow bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" /> <button onClick={handleAddMethod} className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300"> 追加 </button> </div> <button onClick={onClose} className="mt-6 w-full bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300"> 閉じる </button> </div> </div>);
+};
 
 interface EditTransactionModalProps {
   isOpen: boolean;
@@ -599,7 +639,10 @@ interface AlertModalProps {
   onClose: () => void;
   message: string;
 }
-const AlertModal: FC<AlertModalProps> = ({ isOpen, onClose, message }) => { if (!isOpen) return null; return (<div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"> <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-sm text-center"> <p className="text-gray-200 mb-6">{message}</p> <button onClick={onClose} className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 min-w-[100px]"> OK </button> </div> </div>); };
+const AlertModal: FC<AlertModalProps> = ({ isOpen, onClose, message }) => {
+  if (!isOpen) return null;
+  return (<div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"> <div className="bg-gray-800 p-8 rounded-lg shadow-xl w-full max-w-sm text-center"> <p className="text-gray-200 mb-6">{message}</p> <button onClick={onClose} className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 min-w-[100px]"> OK </button> </div> </div>);
+};
 
 interface TransactionFormProps {
   onSubmit: (tx: Omit<Transaction, 'id'>) => void;
@@ -608,7 +651,90 @@ interface TransactionFormProps {
   onOpenModal: () => void;
   setAlertMessage: (message: string) => void;
 }
-const TransactionForm: FC<TransactionFormProps> = ({ onSubmit, onBatchSubmit, paymentMethods, onOpenModal, setAlertMessage }) => { const [isRecurring, setIsRecurring] = useState(false); const [type, setType] = useState<'income' | 'expense'>('expense'); const handleSubmit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const form = e.target as HTMLFormElement; const formData = new FormData(form); const data = Object.fromEntries(formData.entries()); if (isRecurring) { const { description, amount, type, paymentMethod, startDate, endDate } = data; if (typeof startDate !== 'string' || typeof endDate !== 'string' || typeof description !== 'string' || typeof amount !== 'string' || typeof type !== 'string' || typeof paymentMethod !== 'string') return; const newTransactions: Omit<Transaction, 'id'>[] = []; let cursorDate = new Date(startDate); const finalDate = new Date(endDate); while (cursorDate <= finalDate) { newTransactions.push({ date: cursorDate.toISOString().split('T')[0], description, amount: parseFloat(amount), type: type as 'income' | 'expense', paymentMethod, }); cursorDate.setMonth(cursorDate.getMonth() + 1); } onBatchSubmit(newTransactions); setAlertMessage(`${newTransactions.length}件の記録を一括で登録しました。`); } else { const { date, description, amount, type, paymentMethod } = data; if (typeof date !== 'string' || typeof description !== 'string' || typeof amount !== 'string' || typeof type !== 'string' || typeof paymentMethod !== 'string') return; onSubmit({ date, description, amount: parseFloat(amount), type: type as 'income' | 'expense', paymentMethod, }); } form.reset(); setType('expense'); setIsRecurring(false); }; return (<div className="bg-gray-800 p-6 rounded-lg shadow-lg"> <h2 className="text-xl font-semibold mb-4 text-gray-200">収支の入力</h2> <form onSubmit={handleSubmit} className="space-y-4"> <fieldset> <div className="flex items-center space-x-4"> <div className="flex items-center"> <input id="expense" name="type" type="radio" value="expense" checked={type === 'expense'} onChange={(e) => setType(e.target.value as 'income' | 'expense')} className="h-4 w-4 text-cyan-600 bg-gray-700 border-gray-600 focus:ring-cyan-500" /> <label htmlFor="expense" className="ml-3 block text-sm font-medium text-gray-300">支出</label> </div> <div className="flex items-center"> <input id="income" name="type" type="radio" value="income" checked={type === 'income'} onChange={(e) => setType(e.target.value as 'income' | 'expense')} className="h-4 w-4 text-cyan-600 bg-gray-700 border-gray-600 focus:ring-cyan-500" /> <label htmlFor="income" className="ml-3 block text-sm font-medium text-gray-300">収入</label> </div> </div> </fieldset> <div className="flex items-center"> <input id="recurring" name="recurring" type="checkbox" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} className="h-4 w-4 text-cyan-600 bg-gray-700 border-gray-600 focus:ring-cyan-500 rounded" /> <label htmlFor="recurring" className="ml-2 block text-sm font-medium text-gray-300">毎月の繰り返しとして登録する</label> </div> {isRecurring ? (<> <div> <label className="block text-sm font-medium text-gray-300">期間</label> <div className="flex items-center space-x-2 mt-1"> <input type="date" name="startDate" required className="bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" /> <span>〜</span> <input type="date" name="endDate" required className="bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" /> </div> </div> </>) : (<div> <label htmlFor="date" className="block text-sm font-medium text-gray-300">日付</label> <input type="date" name="date" id="date" defaultValue={new Date().toISOString().split('T')[0]} required className="mt-1 bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" /> </div>)} <div> <label htmlFor="description" className="block text-sm font-medium text-gray-300">内容</label> <input type="text" name="description" id="description" required className="mt-1 bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" /> </div> <div> <label htmlFor="amount" className="block text-sm font-medium text-gray-300">金額</label> <input type="number" name="amount" id="amount" required className="mt-1 bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" /> </div> <div className="flex items-end space-x-2"> <div className="flex-grow"> <label htmlFor="paymentMethod" className="block text-sm font-medium text-gray-300">支払い方法</label> <select name="paymentMethod" id="paymentMethod" required className="mt-1 bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3"> {paymentMethods.map(method => <option key={method} value={method}>{method}</option>)} </select> </div> <button type="button" onClick={onOpenModal} className="p-2 bg-gray-700 hover:bg-gray-600 rounded-md h-10"><PlusCircleIcon /></button> </div> <button type="submit" className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300"> {isRecurring ? '一括登録' : '記録する'} </button> </form> </div>); };
+const TransactionForm: FC<TransactionFormProps> = ({ onSubmit, onBatchSubmit, paymentMethods, onOpenModal, setAlertMessage }) => {
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [type, setType] = useState<'income' | 'expense'>('expense');
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    if (isRecurring) {
+      const { description, amount, type, paymentMethod, startDate, endDate } = data;
+      if (typeof startDate !== 'string' || typeof endDate !== 'string' || typeof description !== 'string' || typeof amount !== 'string' || typeof type !== 'string' || typeof paymentMethod !== 'string') return;
+      const newTransactions: Omit<Transaction, 'id'>[] = [];
+      let cursorDate = new Date(startDate);
+      const finalDate = new Date(endDate);
+      while (cursorDate <= finalDate) {
+        newTransactions.push({ date: cursorDate.toISOString().split('T')[0], description, amount: parseFloat(amount), type: type as 'income' | 'expense', paymentMethod, });
+        cursorDate.setMonth(cursorDate.getMonth() + 1);
+      } onBatchSubmit(newTransactions);
+      setAlertMessage(`${newTransactions.length}件の記録を一括で登録しました。`);
+    } else {
+      const { date, description, amount, type, paymentMethod } = data;
+      if (typeof date !== 'string' || typeof description !== 'string' || typeof amount !== 'string' || typeof type !== 'string' || typeof paymentMethod !== 'string') return;
+      onSubmit({ date, description, amount: parseFloat(amount), type: type as 'income' | 'expense', paymentMethod, });
+    } form.reset();
+    setType('expense');
+    setIsRecurring(false);
+  };
+  return (<div className="bg-gray-800 p-6 rounded-lg shadow-lg">
+    <h2 className="text-xl font-semibold mb-4 text-gray-200">収支の入力</h2>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <fieldset>
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center">
+            <input id="expense" name="type" type="radio" value="expense" checked={type === 'expense'}
+              onChange={(e) => setType(e.target.value as 'income' | 'expense')}
+              className="h-4 w-4 text-cyan-600 bg-gray-700 border-gray-600 focus:ring-cyan-500" />
+            <label htmlFor="expense" className="ml-3 block text-sm font-medium text-gray-300">支出</label>
+          </div>
+          <div className="flex items-center">
+            <input id="income" name="type" type="radio" value="income" checked={type === 'income'} onChange={(e) => setType(e.target.value as 'income' | 'expense')} className="h-4 w-4 text-cyan-600 bg-gray-700 border-gray-600 focus:ring-cyan-500" /> <label htmlFor="income" className="ml-3 block text-sm font-medium text-gray-300">収入</label>
+          </div>
+        </div>
+      </fieldset>
+      {isRecurring ? (<>
+        <div>
+          <label className="block text-sm font-medium text-gray-300">期間</label>
+          <div className="flex items-center space-x-2 mt-1">
+            <input type="date" name="startDate" required className="bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" />
+            <span>〜</span>
+            <input type="date" name="endDate" required className="bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" />
+          </div>
+        </div>
+      </>) : (
+        <div>
+          <label htmlFor="date" className="block text-sm font-medium text-gray-300">日付</label>
+          <input type="date" name="date" id="date" defaultValue={new Date().toISOString().split('T')[0]} required className="mt-1 bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" />
+        </div>)}
+
+      <div className="flex items-center">
+        <input id="recurring" name="recurring" type="checkbox" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} className="h-4 w-4 text-cyan-600 bg-gray-700 border-gray-600 focus:ring-cyan-500 rounded" />
+        <label htmlFor="recurring" className="ml-2 block text-sm font-medium text-gray-300">毎月の繰り返しとして登録する</label>
+      </div>
+      <div>
+        <label htmlFor="amount" className="block text-sm font-medium text-gray-300">金額</label>
+        <input type="number" name="amount" id="amount" required className="mt-1 bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" />
+      </div>
+      <div className="flex items-end space-x-2">
+        <div className="flex-grow">
+          <label htmlFor="paymentMethod" className="block text-sm font-medium text-gray-300">支払い方法</label>
+          <select name="paymentMethod" id="paymentMethod" required className="mt-1 bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3">
+            {paymentMethods.map(method => <option key={method} value={method}>{method}</option>)}
+          </select>
+        </div>
+        <button type="button" onClick={onOpenModal} className="p-2 bg-gray-700 hover:bg-gray-600 rounded-md h-10">
+          <PlusCircleIcon /></button>
+      </div>
+      <div>
+        <label htmlFor="description" className="block text-sm font-medium text-gray-300">内容</label>
+        <input type="text" name="description" id="description" required className="mt-1 bg-gray-700 focus:ring-cyan-500 focus:border-cyan-500 block w-full shadow-sm sm:text-sm border-gray-600 rounded-md py-2 px-3" />
+      </div>
+      <button type="submit" className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300"> {isRecurring ? '一括登録' : '記録する'} </button>
+    </form>
+  </div>);
+};
 
 interface DataManagementProps {
   onExport: () => void;
