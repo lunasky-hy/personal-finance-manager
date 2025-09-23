@@ -23,10 +23,10 @@ type MonthlySummary = {
 
 // --- SVGアイコンコンポーネント ---
 const DownloadIcon: FC = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
 );
 const UploadIcon: FC = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
 );
 const PlusCircleIcon: FC = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 mr-2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
@@ -613,4 +613,18 @@ interface DataManagementProps {
     onExport: () => void;
     onImport: (e: ChangeEvent<HTMLInputElement>) => void;
 }
-const DataManagement: FC<DataManagementProps> = ({ onExport, onImport }) => ( <div className="flex items-center space-x-2"> <button onClick={onExport} className="flex items-center justify-center bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300"> <DownloadIcon /> エクスポート </button> <div> <label htmlFor="import-file" className="cursor-pointer flex items-center justify-center bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300"> <UploadIcon /> インポート </label> <input type="file" id="import-file" className="hidden" accept=".json" onChange={onImport} /> </div> </div> );
+const DataManagement: FC<DataManagementProps> = ({ onExport, onImport }) => (
+    <div className="flex items-center space-x-2">
+        <button onClick={onExport} className="flex items-center justify-center bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-2 sm:px-4 rounded-lg transition duration-300">
+            <DownloadIcon />
+            <span className="hidden sm:inline ml-2">エクスポート</span>
+        </button>
+        <div>
+            <label htmlFor="import-file" className="cursor-pointer flex items-center justify-center bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-2 sm:px-4 rounded-lg transition duration-300">
+                <UploadIcon />
+                <span className="hidden sm:inline ml-2">インポート</span>
+            </label>
+            <input type="file" id="import-file" className="hidden" accept=".json" onChange={onImport} />
+        </div>
+    </div>
+);
